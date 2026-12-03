@@ -26,7 +26,7 @@ Resolved → Closed, reopen allowed), enforced server-side; SLA deadlines; stale
 ## Roles
 | Role | Can |
 |---|---|
-| Admin | everything, assign tickets to anyone |
+| Admin | everything, assign tickets to anyone, add / edit / deactivate employees (Employees page) |
 | Employee | work all tickets, take tickets, chat, AI assist, dashboard |
 | Customer (company user) | create requests, see only own company's tickets, chat, close/reopen |
 

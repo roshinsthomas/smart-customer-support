@@ -12,6 +12,8 @@ urlpatterns = [
     path("api/me/", account_views.me),
     path("api/users/employees/", account_views.employees),
     path("api/companies/", account_views.companies),
+    path("api/staff/", account_views.staff_list),
+    path("api/staff/<int:pk>/", account_views.staff_detail),
     # Tickets
     path("api/tickets/", ticket_views.ticket_list),
     path("api/tickets/<int:pk>/", ticket_views.ticket_detail),

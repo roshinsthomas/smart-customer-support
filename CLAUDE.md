@@ -42,6 +42,8 @@ globex_user, initech_user, umbrella_user, hooli_user / cust123
   AI only suggests; employees apply. Without `ANTHROPIC_API_KEY` or on API error, return
   the rule-based fallback with `source: "rule-based"` — never fail the request.
 - API routes are all in `support/urls.py` under `/api/`. Login is `POST /api/login/`.
+- Staff management: admin-only `/api/staff/` (`accounts.views.staff_list/staff_detail`, `StaffSerializer`).
+  Deactivate (`is_active=False`, token deleted) instead of deleting users; admins cannot deactivate/demote themselves.
 
 ## Conventions
 - Function-based DRF views with `@api_view`; serializers in `serializers.py`.

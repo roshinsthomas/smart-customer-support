@@ -6,6 +6,7 @@ import MyTickets from './pages/MyTickets'
 import TicketDetail from './pages/TicketDetail'
 import CustomerTickets from './pages/CustomerTickets'
 import NewTicket from './pages/NewTicket'
+import Employees from './pages/Employees'
 
 function Layout() {
   const { user, isStaff, logout } = useAuth()
@@ -21,6 +22,8 @@ function Layout() {
             <>
               <NavLink to="/dashboard">Dashboard</NavLink>
               <NavLink to="/my-tickets">Tickets</NavLink>
+              {user.role === 'admin' && <NavLink to="/new">New request</NavLink>}
+              {user.role === 'admin' && <NavLink to="/employees">Employees</NavLink>}
             </>
           ) : (
             <>
@@ -62,6 +65,11 @@ function StaffOnly({ children }) {
   return isStaff ? children : <Navigate to="/requests" replace />
 }
 
+function AdminOnly({ children }) {
+  const { user } = useAuth()
+  return user?.role === 'admin' ? children : <Navigate to="/" replace />
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -72,6 +80,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
             <Route path="/my-tickets" element={<StaffOnly><MyTickets /></StaffOnly>} />
+            <Route path="/employees" element={<AdminOnly><Employees /></AdminOnly>} />
             <Route path="/requests" element={<CustomerTickets />} />
             <Route path="/new" element={<NewTicket />} />
             <Route path="/tickets/:id" element={<TicketDetail />} />

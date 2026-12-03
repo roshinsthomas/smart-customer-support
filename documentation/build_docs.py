@@ -315,7 +315,7 @@ def build_docx(er, arch, life):
     # 5
     doc.add_heading("5. Users, roles & permissions", level=1)
     table(doc, ["Role", "Who", "Main capabilities"], [
-        ["Admin", "Support manager", "Sees all tickets; assigns/reassigns; changes status & severity; creates tickets for any company; dashboard"],
+        ["Admin", "Support manager", "Sees all tickets; assigns/reassigns; changes status & severity; creates tickets for any company; adds, edits and deactivates employees; dashboard"],
         ["Employee", "Support agent", "Sees all tickets; 'My tickets' with sorting; takes tickets; changes status & severity; chats; AI triage & drafts; dashboard"],
         ["Customer", "User of a client company", "Creates requests; sees only own company's tickets; chats; closes or reopens resolved tickets"],
     ], widths=[1.0, 1.5, 4.0])
@@ -329,6 +329,7 @@ def build_docx(er, arch, life):
         ["Chat on ticket", "✔", "✔", "✔"],
         ["AI triage / draft reply", "✔", "✔", "✘"],
         ["Audit history, dashboard", "✔", "✔", "✘"],
+        ["Add / edit / deactivate employees", "✔", "✘", "✘"],
     ], widths=[2.4, 1.3, 1.3, 1.5])
     doc.add_paragraph(
         "Enforcement: every ticket query goes through a single scoping function; a customer "
@@ -434,6 +435,9 @@ def build_docx(er, arch, life):
         ["GET", "/api/dashboard/", "Admin, Employee", "Top 10 urgent, counts, workload"],
         ["GET", "/api/users/employees/", "Admin, Employee", "Support staff (assign dropdown)"],
         ["GET", "/api/companies/", "Admin", "Companies (create-ticket form)"],
+        ["GET", "/api/staff/", "Admin", "All support staff with open-ticket counts"],
+        ["POST", "/api/staff/", "Admin", "Add employee or admin (username, name, email, role, password)"],
+        ["GET/PATCH", "/api/staff/{id}/", "Admin", "Edit name/email/role, reset password, deactivate/reactivate"],
     ], widths=[0.6, 2.2, 1.3, 2.4])
     doc.add_paragraph("ordering values: priority, created_at, tier (prefix '-' for descending; default -priority).")
     doc.add_heading("10.1 Examples", level=2)
@@ -471,6 +475,7 @@ POST /api/tickets/2/ai/triage/
     doc.add_heading("12. Security & privacy", level=1)
     bullets(doc, [
         "Passwords hashed by Django (PBKDF2). Token authentication; logout deletes the token.",
+        "Staff are deactivated, not deleted: they cannot sign in, their token is revoked at once, and ticket history keeps their name. An admin cannot deactivate or demote themselves.",
         "The browser stores only the auth token; user details are kept in memory and re-fetched from /api/me/.",
         "Role-based scoping on every query; cross-company access returns 404.",
         "Secrets (DB password, Django secret key, Anthropic API key) only in backend/.env, git-ignored.",
