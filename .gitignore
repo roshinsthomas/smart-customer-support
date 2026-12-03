@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+!.env.example
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Logs & OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude local settings
+.claude/settings.local.json
+
+# Word lock files
+documentation/~$*
