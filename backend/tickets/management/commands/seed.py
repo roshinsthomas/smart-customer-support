@@ -5,7 +5,8 @@ Usage:  python manage.py seed           (wipes tickets/companies/non-superuser u
 
 from datetime import timedelta
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -164,6 +165,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError("seed wipes data and uses demo passwords; run only with DJANGO_DEBUG=true.")
         now = timezone.now()
 
         Ticket.objects.all().delete()

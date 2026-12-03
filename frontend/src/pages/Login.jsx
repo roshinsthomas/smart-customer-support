@@ -48,7 +48,7 @@ export default function Login() {
         <button className="primary" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <div className="demo">
+        {import.meta.env.DEV && <div className="demo">
           <div className="muted">Demo accounts:</div>
           {DEMO.map(([u, p, label]) => (
             <button
@@ -63,7 +63,7 @@ export default function Login() {
               {u} — {label}
             </button>
           ))}
-        </div>
+        </div>}
       </form>
     </div>
   )
