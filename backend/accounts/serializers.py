@@ -39,8 +39,8 @@ class StaffSerializer(serializers.ModelSerializer):
 
     def create(self, validated):
         password = validated.pop("password")
+        # App roles never grant Django admin-site access (is_staff / is_superuser stay False).
         user = User(**validated, company=None)
-        user.is_staff = validated.get("role") == "admin"
         user.set_password(password)
         user.save()
         return user
@@ -49,7 +49,6 @@ class StaffSerializer(serializers.ModelSerializer):
         password = validated.pop("password", None)
         for k, v in validated.items():
             setattr(instance, k, v)
-        instance.is_staff = instance.role == "admin"
         if password:
             instance.set_password(password)
         instance.save()

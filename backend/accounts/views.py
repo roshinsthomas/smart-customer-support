@@ -48,7 +48,8 @@ def employees(request):
 
 def _staff_queryset():
     return (
-        User.objects.filter(role__in=["admin", "employee"])
+        # Django superusers are managed outside the app and can't be edited here.
+        User.objects.filter(role__in=["admin", "employee"], is_superuser=False)
         .annotate(open_tickets=Count(
             "assigned_tickets",
             filter=Q(assigned_tickets__status__in=Ticket.UNRESOLVED_STATUSES),
@@ -84,9 +85,11 @@ def staff_detail(request, pk):
         ):
             return Response({"detail": "You cannot deactivate or demote your own account."},
                             status=status.HTTP_400_BAD_REQUEST)
+        # Password reset or deactivation signs the user out everywhere.
+        revoke = "password" in ser.validated_data or ser.validated_data.get("is_active") is False
         ser.save()
-        if ser.validated_data.get("is_active") is False:
-            Token.objects.filter(user=user).delete()  # sign them out immediately
+        if revoke and user.pk != request.user.pk:
+            Token.objects.filter(user=user).delete()
         user = _staff_queryset().get(pk=pk)
     return Response(StaffSerializer(user).data)
 
