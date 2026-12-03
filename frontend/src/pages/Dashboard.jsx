@@ -26,9 +26,9 @@ export default function Dashboard() {
   return (
     <div>
       <section className="card urgent-panel">
-        <h2>🔥 Top 10 most urgent requests</h2>
+        <h2>Top 10 most urgent requests</h2>
         <p className="muted">Unresolved requests ranked by priority score. Handle these first.</p>
-        <TicketTable tickets={data.top_urgent} empty="Nothing unresolved. 🎉" />
+        <TicketTable tickets={data.top_urgent} empty="No unresolved requests." />
       </section>
 
       <section className="stats">

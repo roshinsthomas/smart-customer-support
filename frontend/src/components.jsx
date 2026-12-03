@@ -12,7 +12,7 @@ export const STATUS_LABELS = {
 export function LevelBadge({ level, score }) {
   return (
     <span className={`badge level-${level?.toLowerCase()}`}>
-      {level}
+      {level ? level.charAt(0) + level.slice(1).toLowerCase() : ''}
       {score !== undefined && <span className="score">{score}</span>}
     </span>
   )
@@ -39,7 +39,7 @@ function formatDuration(seconds) {
 export function SlaTag({ sla, status }) {
   if (status === 'resolved' || status === 'closed') return <span className="muted">—</span>
   const remaining = sla.seconds_remaining
-  if (remaining < 0) return <span className="sla sla-breached">BREACHED {formatDuration(remaining)}</span>
+  if (remaining < 0) return <span className="sla sla-breached">Breached by {formatDuration(remaining)}</span>
   if (remaining < 3600) return <span className="sla sla-near">{formatDuration(remaining)} left</span>
   return <span className="sla">{formatDuration(remaining)} left</span>
 }
@@ -74,7 +74,7 @@ export function TicketTable({ tickets, showAssignee = true, empty = 'No tickets.
             <td>{t.id}</td>
             <td>
               <Link to={`/tickets/${t.id}`}>{t.title}</Link>
-              {t.stale && <span className="tag stale">STALE</span>}
+              {t.stale && <span className="tag stale">Stale</span>}
             </td>
             <td>
               {t.company_name} <TierBadge tier={t.tier} />

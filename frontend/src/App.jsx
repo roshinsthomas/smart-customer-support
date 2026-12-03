@@ -30,8 +30,9 @@ function Layout() {
           )}
         </nav>
         <div className="user">
-          {user.username} · <span className="role">{user.role}</span>
-          {user.company && <> · {user.company.name}</>}
+          <span>{user.username}</span>
+          <span className="role">{user.role}</span>
+          {user.company && <span className="org">{user.company.name}</span>}
           <button
             className="link"
             onClick={async () => {

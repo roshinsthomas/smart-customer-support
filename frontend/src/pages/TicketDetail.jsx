@@ -103,8 +103,8 @@ export default function TicketDetail() {
             {isStaff && <LevelBadge level={ticket.priority.level} score={ticket.priority.score} />}
           </div>
           <p className="meta">
-            {ticket.company_name} <TierBadge tier={ticket.tier} /> · opened by{' '}
-            {ticket.created_by?.username} · {timeAgo(ticket.created_at)}
+            {ticket.company_name} <TierBadge tier={ticket.tier} /> Opened by{' '}
+            {ticket.created_by?.username}, {timeAgo(ticket.created_at)}
           </p>
           <p className="description">{ticket.description}</p>
 
@@ -117,7 +117,7 @@ export default function TicketDetail() {
               <div>
                 <span className="label">SLA</span>
                 <SlaTag sla={ticket.sla} status={ticket.status} />
-                {ticket.stale && <span className="tag stale">STALE</span>}
+                {ticket.stale && <span className="tag stale">Stale</span>}
               </div>
             )}
             <div>
@@ -200,7 +200,7 @@ export default function TicketDetail() {
                 <div className="ai-box">
                   <div>
                     Suggested: <b>{s.severity}</b> severity, <b>{s.category}</b>
-                    {s.urgent && <span className="tag urgent">URGENT</span>}
+                    {s.urgent && <span className="tag urgent">Urgent</span>}
                     <span className="tag">{s.source}</span>
                   </div>
                   <div className="muted">{s.reason}</div>
@@ -216,7 +216,7 @@ export default function TicketDetail() {
               <ul className="timeline">
                 {events.map((ev) => (
                   <li key={ev.id}>
-                    <span className="muted">{timeAgo(ev.created_at)}</span> · {ev.actor || 'system'}{' '}
+                    <span className="muted">{timeAgo(ev.created_at)}:</span> {ev.actor || 'system'}{' '}
                     {ev.type.replace('_', ' ')}
                     {ev.from_value && <> from <b>{ev.from_value}</b></>}
                     {ev.to_value && <> to <b>{ev.to_value}</b></>}
@@ -237,7 +237,9 @@ export default function TicketDetail() {
                 className={`msg msg-${m.author_type} ${m.author?.id === user.id ? 'mine' : ''}`}
               >
                 <div className="msg-head">
-                  {m.author?.username || 'AI'} · {m.author_type} · {timeAgo(m.created_at)}
+                  <b>{m.author?.username || 'AI'}</b>
+                  <span>{m.author_type}</span>
+                  <span>{timeAgo(m.created_at)}</span>
                 </div>
                 <div className="msg-body">{m.body}</div>
               </div>
@@ -259,7 +261,7 @@ export default function TicketDetail() {
             <div className="composer-actions">
               {isStaff && (
                 <button type="button" className="secondary" onClick={runDraft} disabled={!!aiBusy}>
-                  {aiBusy === 'draft' ? 'Drafting…' : '✨ AI draft reply'}
+                  {aiBusy === 'draft' ? 'Drafting…' : 'AI draft reply'}
                 </button>
               )}
               <button className="primary">Send</button>
