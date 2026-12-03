@@ -28,6 +28,131 @@ DIAGRAMS = HERE / "diagrams"
 DOCX_PATH = HERE / "Technical_Design_Document.docx"
 PDF_PATH = HERE / "Technical_Design_Document.pdf"
 
+# ---------------------------------------------------------------- future scope content
+# (title, intro paragraph, bullet list). Kept in sync with the README "Future scope" section.
+
+FUTURE_SCOPE = [
+    (
+        "AI customer care assistant (RAG)",
+        "Give customers an assistant that answers common questions instantly, using only an "
+        "approved customer care document, and hands over to a human when it cannot help.",
+        [
+            "Knowledge base: a customer care document (policies, how-to guides, troubleshooting) "
+            "with an FAQ section, uploaded and edited by the admin.",
+            "Retrieval-augmented generation (RAG): the document is split into passages and stored "
+            "with embeddings (e.g. PostgreSQL + pgvector, no extra database). For each question the "
+            "most relevant passages are retrieved and passed to Claude.",
+            "Behaviour: greets the customer, gives short and simple answers, and cites the passage "
+            "each answer is based on.",
+            "No hallucination: the model is instructed to answer only from the retrieved passages; "
+            "if retrieval confidence is below a threshold or the passages do not contain the answer, "
+            "it replies that it does not know and offers to create a ticket.",
+            "Hand-off: unanswered questions, or a request for a person, create a ticket with the "
+            "conversation attached; normal priority scoring then applies.",
+            "Quality loop: log every question, retrieved passages and answer; unanswered questions "
+            "show where the FAQ needs new entries. Evaluate accuracy on a fixed test set before releases.",
+            "Safety: treat document and user text as data (prompt-injection guards), and remove "
+            "personal data before sending text to the AI provider.",
+        ],
+    ),
+    (
+        "Authentication and security (JWT)",
+        "Today the app uses DRF tokens that do not expire and are kept in the browser's "
+        "localStorage. The next step is short-lived JWTs and stronger account protection.",
+        [
+            "JWT with djangorestframework-simplejwt: short-lived access token (5-15 min) plus a "
+            "refresh token with rotation and a blacklist.",
+            "Refresh token in an httpOnly, Secure, SameSite cookie; access token kept only in memory, "
+            "so scripts injected into the page (XSS) cannot read either token.",
+            "Logout, password reset and deactivation blacklist all refresh tokens of that user.",
+            "Login protection: rate limiting / lockout after failed attempts (DRF throttling or "
+            "django-axes) and two-factor authentication for staff.",
+            "Single sign-on (SAML / OIDC) for client companies and staff.",
+            "Stronger password rules (re-enable common and numeric password validators).",
+            "HTTPS everywhere, HSTS, secure headers and a Content-Security-Policy.",
+            "Audit log of logins and admin actions (employee changes, reassignments).",
+            "Secrets in a secret manager; dependency scanning (pip-audit, npm audit, Dependabot).",
+        ],
+    ),
+    (
+        "Scaling to thousands of requests",
+        "The current design is optimised for clarity, not volume: priority is computed in Python "
+        "for every ticket on every list request, lists are not paginated, and every open browser "
+        "polls the API every 10 seconds. These are the changes for high load:",
+        [
+            "Store the priority score: save priority_score and level on the ticket, update them on "
+            "every change and refresh them with a scheduled job (e.g. every minute, for ageing and SLA). "
+            "Sorting and the Top 10 then become indexed database queries.",
+            "Database indexes on (status, company), (assignee, status), sla_due_at and priority_score.",
+            "Pagination on all lists (cursor pagination) and server-side search.",
+            "Dashboard counts calculated in SQL and cached for a short time (Redis, ~30 s).",
+            "Replace 10-second polling with WebSockets or server-sent events (Django Channels + Redis), "
+            "so clients receive only changes.",
+            "Background job queue (Celery or RQ + Redis) for AI calls, notifications, e-mail intake "
+            "and score refreshes, so web requests stay fast.",
+            "Horizontal scaling: stateless API servers (Gunicorn/Uvicorn workers) behind a load "
+            "balancer; static frontend served from a CDN.",
+            "Database: connection pooling (PgBouncer), a read replica for dashboards and reports, "
+            "and archiving or partitioning of closed tickets.",
+            "API rate limiting per user and per company (DRF throttling).",
+            "Monitoring and load testing: error tracking (Sentry), metrics and alerts, and load tests "
+            "(e.g. Locust) before each release.",
+        ],
+    ),
+    (
+        "Product and workflow",
+        "",
+        [
+            "Notifications and auto-escalation (e-mail / Slack) when an SLA is close to breaching.",
+            "E-mail and web-form intake that creates tickets automatically.",
+            "Auto-assignment by workload or skill.",
+            "Priority weights and SLA targets configurable by the admin, or per customer contract.",
+            "Attachments (screenshots, logs) and internal staff-only notes on tickets.",
+            "Customer satisfaction rating when a ticket is closed.",
+            "Reports: resolution time, SLA compliance, volume by category, employee performance.",
+            "Admin management of companies and customer users (today only staff are managed in the app).",
+        ],
+    ),
+    (
+        "AI enhancements",
+        "",
+        [
+            "Automatic triage of every new ticket when it is created, not only on request.",
+            "Duplicate detection and incident grouping (many 'service down' tickets at once).",
+            "Summaries of long conversations when a ticket is handed over.",
+            "Priority weights tuned from historical resolution data.",
+        ],
+    ),
+    (
+        "Privacy and compliance (US and EU)",
+        "",
+        [
+            "GDPR / CCPA tools: export and delete all data of a customer.",
+            "Data retention rules; regional hosting (EU / US data residency).",
+            "Redaction of personal data before text is sent to the AI provider.",
+        ],
+    ),
+    (
+        "Engineering and delivery",
+        "",
+        [
+            "Docker / docker-compose for one-command setup and deployment.",
+            "Swagger / OpenAPI documentation (drf-spectacular).",
+            "Automated tests: backend unit tests for priority, workflow and permissions; frontend tests.",
+            "CI pipeline (GitHub Actions): tests, lint and security scans on every push.",
+            "Production setup: Gunicorn + Nginx, HTTPS, environment-specific settings, structured logging.",
+        ],
+    ),
+]
+
+ROADMAP = [
+    ["1", "Foundation", "Automated tests + CI, Swagger, Docker, JWT authentication, login rate limiting"],
+    ["2", "Scale", "Stored priority score + indexes, pagination, background jobs, caching, WebSockets"],
+    ["3", "AI assistant", "Customer care document + FAQ, RAG assistant with 'I don't know' rule and hand-off, auto-triage"],
+    ["4", "Operations", "Notifications/escalation, e-mail intake, auto-assignment, reports, compliance tools, SSO"],
+]
+
+
 # ---------------------------------------------------------------- diagrams
 
 ENTITIES = {
@@ -511,16 +636,17 @@ cd frontend && npm install && npm run dev   # http://localhost:5173""")
 
     # 14
     doc.add_heading("14. Future scope", level=1)
-    bullets(doc, [
-        "Docker / docker-compose for one-command setup and deployment.",
-        "Swagger / OpenAPI documentation (drf-spectacular).",
-        "WebSockets (Django Channels) for real-time chat and queue updates.",
-        "Email / web-form intake that creates tickets automatically.",
-        "Notifications and auto-escalation when SLA is about to breach.",
-        "Configurable priority weights per company/contract; ML-based priority learned from history.",
-        "SSO (SAML / OIDC), per-region data residency, retention policies.",
-        "Automated test suite and CI pipeline; pagination for large ticket volumes.",
-    ])
+    doc.add_paragraph(
+        "The current version is a working foundation. The items below are grouped by theme; "
+        "section 14.8 suggests an order for delivering them."
+    )
+    for i, (title, intro, items) in enumerate(FUTURE_SCOPE, start=1):
+        doc.add_heading(f"14.{i} {title}", level=2)
+        if intro:
+            doc.add_paragraph(intro)
+        bullets(doc, items)
+    doc.add_heading(f"14.{len(FUTURE_SCOPE) + 1} Suggested roadmap", level=2)
+    table(doc, ["Phase", "Focus", "Items"], ROADMAP, widths=[0.9, 1.6, 4.0])
 
     doc.save(DOCX_PATH)
     return DOCX_PATH

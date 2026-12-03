@@ -55,5 +55,7 @@ globex_user, initech_user, umbrella_user, hooli_user / cust123
   then regenerate: `python documentation/build_docs.py`.
 
 ## Future scope (not implemented)
-Docker/docker-compose, Swagger/OpenAPI (drf-spectacular), websockets, email intake,
-notifications/escalation, ML-based priority, SSO.
+Full list and roadmap: README section 16 and `FUTURE_SCOPE` / `ROADMAP` in `documentation/build_docs.py`
+(keep both in sync). Highlights: RAG customer care assistant with FAQ and "I don't know" rule,
+JWT auth, scaling (stored priority score, pagination, background jobs, caching, websockets),
+Docker, Swagger, tests + CI.
