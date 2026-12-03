@@ -1,18 +1,24 @@
-import { createContext, useContext, useState } from 'react'
-import { api } from './api'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { api, clearToken, getToken, setToken } from './api'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem('user')
-    return raw ? JSON.parse(raw) : null
-  })
+  // User details live only in memory. On page load they are re-fetched with the token.
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(() => !!getToken())
+
+  useEffect(() => {
+    if (!getToken()) return
+    api('/me/')
+      .then(setUser)
+      .catch(() => clearToken())
+      .finally(() => setLoading(false))
+  }, [])
 
   async function login(username, password) {
     const data = await api('/login/', { method: 'POST', body: { username, password } })
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('user', JSON.stringify(data.user))
+    setToken(data.token)
     setUser(data.user)
     return data.user
   }
@@ -23,12 +29,13 @@ export function AuthProvider({ children }) {
     } catch {
       /* ignore */
     }
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    clearToken()
     setUser(null)
   }
 
-  const isStaff = user && (user.role === 'admin' || user.role === 'employee')
+  const isStaff = !!user && (user.role === 'admin' || user.role === 'employee')
+
+  if (loading) return <p className="muted" style={{ padding: 24 }}>Loading…</p>
 
   return (
     <AuthContext.Provider value={{ user, isStaff, login, logout }}>

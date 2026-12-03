@@ -285,7 +285,7 @@ def build_docx(er, arch, life):
     # 3
     doc.add_heading("3. Technology stack", level=1)
     table(doc, ["Layer", "Technology", "Why"], [
-        ["Frontend", "React 19, Vite, React Router", "Fast dev server, simple SPA routing"],
+        ["Frontend", "React 19, Vite, React Router, Axios", "Fast dev server, simple SPA routing, one HTTP client with auth interceptor"],
         ["Backend", "Django 5, Django REST Framework", "Batteries-included auth, ORM, admin, rapid APIs"],
         ["Database", "PostgreSQL", "Reliable relational DB, JSON fields, production ready"],
         ["Auth", "DRF Token authentication", "Simple stateless token per user for the SPA"],
@@ -471,6 +471,7 @@ POST /api/tickets/2/ai/triage/
     doc.add_heading("12. Security & privacy", level=1)
     bullets(doc, [
         "Passwords hashed by Django (PBKDF2). Token authentication; logout deletes the token.",
+        "The browser stores only the auth token; user details are kept in memory and re-fetched from /api/me/.",
         "Role-based scoping on every query; cross-company access returns 404.",
         "Secrets (DB password, Django secret key, Anthropic API key) only in backend/.env, git-ignored.",
         "CORS restricted to the frontend origin. Django ORM prevents SQL injection; React escapes output.",

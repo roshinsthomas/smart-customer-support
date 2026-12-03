@@ -45,7 +45,9 @@ globex_user, initech_user, umbrella_user, hooli_user / cust123
 
 ## Conventions
 - Function-based DRF views with `@api_view`; serializers in `serializers.py`.
-- Frontend calls the API only through `src/api.js`; auth state via `useAuth()` in `src/auth.jsx`.
+- Frontend calls the API only through `src/api.js` (axios); auth state via `useAuth()` in `src/auth.jsx`.
+- Only the auth token goes in localStorage. Never store user details there; they stay in React state and are re-fetched from `/api/me/`.
+- `ANTHROPIC_API_KEY=your_...` placeholder (or empty) means "no key": AI uses the rule-based fallback.
 - Lists poll every 10s (`usePolling`) — no websockets.
 - Keep the Technical Design Document (`documentation/build_docs.py`) in sync with API/model changes,
   then regenerate: `python documentation/build_docs.py`.

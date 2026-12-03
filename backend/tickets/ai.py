@@ -38,7 +38,8 @@ REPLY_SYSTEM = (
 
 
 def _client():
-    if not settings.ANTHROPIC_API_KEY:
+    key = settings.ANTHROPIC_API_KEY
+    if not key or key.startswith("your_"):  # empty or placeholder -> rule-based fallback
         return None
     return anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 

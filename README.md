@@ -5,7 +5,7 @@ A web app that helps a support team decide **which customer requests to handle f
 Every ticket has a chat between the customer and support, with optional **AI assist (Claude)**
 for triage and reply drafts.
 
-- **Stack:** React (Vite) · Django REST Framework · PostgreSQL · Anthropic Claude API
+- **Stack:** React (Vite) + Axios · Django REST Framework · PostgreSQL · Anthropic Claude API
 - **Design doc:** [`documentation/Technical_Design_Document.pdf`](documentation/Technical_Design_Document.pdf)
   (also `.docx`) — architecture, ER diagram, API endpoints, prioritisation, lifecycle.
 
